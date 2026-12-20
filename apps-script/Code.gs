@@ -10,7 +10,7 @@
  * وكل رد بيكون JSON شكله { ok: true, ... } أو { ok: false, error: "سبب المشكلة بالعربي" }.
  *
  * الطلبات المتاحة (action):
- *   booking        حجز جديد -> بيولّد كود طالب 7 أرقام ويرجّعه
+ *   booking        حجز جديد -> بيولّد كود طالب 5 أرقام ويرجّعه
  *   verifyCode     التأكد من كود الطالب قبل دخول المنصة
  *   submitResult   تسجيل درجة امتحان أو واجب (kind: "exam" أو "homework")
  *   submitOpinion  إرسال رأي ولي أمر (بيستنى موافقة مستر زياد)
@@ -150,8 +150,8 @@ function addStudent_(data) {
 }
 
 /**
- * بيسجل طالب في شيت الحجوزات وبيولّد له كود 7 أرقام:
- * أول رقم هو رقم الصف (ابتدائي 3-6، إعدادي 1-3) وبعده 6 أرقام عشوائية،
+ * بيسجل طالب في شيت الحجوزات وبيولّد له كود 5 أرقام:
+ * أول رقم هو رقم الصف (ابتدائي 3-6، إعدادي 1-3) وبعده 4 أرقام عشوائية،
  * والكود فريد مش بيتكرر مع أي طالب تاني.
  * لو نفس idempotencyKey اتبعت قبل كده، بيرجع نفس الكود من غير ما يسجل صف جديد
  * (عشان لو ولي الأمر ضغط إرسال مرتين أو النت قطع ورجع بعت تاني).
@@ -216,7 +216,7 @@ function generateCode_(grade, students) {
   students.forEach(function (s) { if (s.code) used[s.code] = true; });
   for (var attempt = 0; attempt < 200; attempt++) {
     var suffix = '';
-    for (var i = 0; i < 6; i++) suffix += String(Math.floor(Math.random() * 10));
+    for (var i = 0; i < 4; i++) suffix += String(Math.floor(Math.random() * 10));
     var code = String(grade.number) + suffix;
     if (!used[code]) return code;
   }
@@ -230,7 +230,7 @@ function generateCode_(grade, students) {
 function verifyCode_(data) {
   var code = normalizeCode_(data.code);
   var grade = parseGrade_(data.stage, firstOf_(data, ['grade', 'gradeKey', 'class']));
-  if (!code) return { ok: false, reason: 'invalid', error: 'اكتب كود الطالب.' };
+  if (!code || code.length !== 5) return { ok: false, reason: 'invalid', error: 'اكتب كود الطالب كامل: 5 أرقام بيبدأ برقم صفّك.' };
   if (!grade) return { ok: false, reason: 'invalid', error: 'اختار الصف الأول.' };
 
   var student = findStudentByCode_(readStudents_(bookingsSheet_()), code);
