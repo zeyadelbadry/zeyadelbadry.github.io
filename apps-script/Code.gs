@@ -44,13 +44,13 @@ var OPINION_REJECTED = 'مرفوض';
 
 // الصفوف اللي الموقع بيشتغل عليها. اسم التاب في شيتات الامتحانات والواجب = label بالظبط.
 var GRADES = [
-  { key: 'primary3', stageKey: 'primary', stage: 'ابتدائي', number: 3, label: 'الثالث الابتدائي' },
-  { key: 'primary4', stageKey: 'primary', stage: 'ابتدائي', number: 4, label: 'الرابع الابتدائي' },
-  { key: 'primary5', stageKey: 'primary', stage: 'ابتدائي', number: 5, label: 'الخامس الابتدائي' },
-  { key: 'primary6', stageKey: 'primary', stage: 'ابتدائي', number: 6, label: 'السادس الابتدائي' },
-  { key: 'prep1', stageKey: 'prep', stage: 'إعدادي', number: 1, label: 'الأول الإعدادي' },
-  { key: 'prep2', stageKey: 'prep', stage: 'إعدادي', number: 2, label: 'الثاني الإعدادي' },
-  { key: 'prep3', stageKey: 'prep', stage: 'إعدادي', number: 3, label: 'الثالث الإعدادي' }
+  { key: 'primary3', stageKey: 'primary', stage: 'ابتدائي', number: 3, codeDigit: 3, label: 'الثالث الابتدائي' },
+  { key: 'primary4', stageKey: 'primary', stage: 'ابتدائي', number: 4, codeDigit: 4, label: 'الرابع الابتدائي' },
+  { key: 'primary5', stageKey: 'primary', stage: 'ابتدائي', number: 5, codeDigit: 5, label: 'الخامس الابتدائي' },
+  { key: 'primary6', stageKey: 'primary', stage: 'ابتدائي', number: 6, codeDigit: 6, label: 'السادس الابتدائي' },
+  { key: 'prep1', stageKey: 'prep', stage: 'إعدادي', number: 1, codeDigit: 7, label: 'الأول الإعدادي' },
+  { key: 'prep2', stageKey: 'prep', stage: 'إعدادي', number: 2, codeDigit: 8, label: 'الثاني الإعدادي' },
+  { key: 'prep3', stageKey: 'prep', stage: 'إعدادي', number: 3, codeDigit: 9, label: 'الثالث الإعدادي' }
 ];
 
 // ====== مدخل الطلبات ======
@@ -151,7 +151,8 @@ function addStudent_(data) {
 
 /**
  * بيسجل طالب في شيت الحجوزات وبيولّد له كود 5 أرقام:
- * أول رقم هو رقم الصف (ابتدائي 3-6، إعدادي 1-3) وبعده 4 أرقام عشوائية،
+ * أول رقم هو رقم الصف بالترتيب: ابتدائي 3-6، وبعده إعدادي 7-9
+ * (الأول الإعدادي 7، الثاني 8، الثالث 9)، وبعده 4 أرقام عشوائية،
  * والكود فريد مش بيتكرر مع أي طالب تاني.
  * لو نفس idempotencyKey اتبعت قبل كده، بيرجع نفس الكود من غير ما يسجل صف جديد
  * (عشان لو ولي الأمر ضغط إرسال مرتين أو النت قطع ورجع بعت تاني).
@@ -217,7 +218,7 @@ function generateCode_(grade, students) {
   for (var attempt = 0; attempt < 200; attempt++) {
     var suffix = '';
     for (var i = 0; i < 4; i++) suffix += String(Math.floor(Math.random() * 10));
-    var code = String(grade.number) + suffix;
+    var code = String(grade.codeDigit) + suffix;
     if (!used[code]) return code;
   }
   fail_('مش قادرين نولّد كود جديد دلوقتي. حاول تاني بعد شوية.', 'code_generation_failed');
